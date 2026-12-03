@@ -150,6 +150,10 @@ void loop() {
   data[4] = data[4] + 1;
   CAN_TX(5, 0x540, data);
 
+  //Send Coolant Temperature
+  data[0] =  (55);
+  CAN_TX(1, 0x0010, data);
+
   
   delay(1000);
 }

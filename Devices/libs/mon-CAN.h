@@ -69,7 +69,6 @@ void canRecieve(void * parameter){
         //lv_label_set_text_fmt(ui_VPacketTime, "%li ms", millis());
         switch (response.identifier){
           case 0x10:
-            Serial.printf("Temp packet in");
             xQueueSend(CoolTemp, &response.data[0], 0);
             break;
           case 0x540:

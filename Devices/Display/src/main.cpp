@@ -111,7 +111,8 @@ void loop() {
   // coolTemp
   if (xQueueReceive(CoolTemp, &coolTemp, 10)){
     //There's something in the queue to work with
-    lv_label_set_text_fmt(ui_VPacketLength, "%u C", coolTemp);
+    lv_label_set_text_fmt(ui_VCoolTemp, "%u C", coolTemp - 50);
+    lv_bar_set_value(ui_BCoolTemp, coolTemp - 50, LV_ANIM_ON);
   }
 
   lv_timer_handler(); /* let the GUI do its work */

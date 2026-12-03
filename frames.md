@@ -6,6 +6,9 @@ Extended ID is 29 bits long = max 536 870 911
 
 Data field is 8 bytes long
 
+# Standard scaling factors
+Temperature - 2 bits, 0xFF is error, 1 byte = 1C, 50C neg offset = -50 to 205C
+
 # Loco parameters
 
 This is a list of the different parameters that might be needed for each class of engine this can go in
@@ -52,3 +55,6 @@ Vigo Penalty
 
 
 # ID List
+Testing ID's:
+- 0x1 - 0xF     internal commands
+- 0x10          Coolant Temp

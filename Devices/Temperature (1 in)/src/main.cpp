@@ -9,6 +9,21 @@
 #define TX_GPIO 5   //GPIO pin connected to CAN Transciever TX Pin
 #define RX_GPIO 4   //GPIO pin connected to CAN Transciever RX Pin
 
+#define TMP 1   //Pin Thermister attached to
+#define REF_VOLT 3.3  //Reference voltage
+#define SER_RES 10000 //Resistance of seris resistor to gnd
+#define BETA 4015   //Beta value for thermister
+#define TMP_NOM 25.0  //Nominal temperature
+#define RES_NOM 2238 //Resistance at Nominal temperature
+
+
+const int thermistorPin = TMP;  // ADC Pin connected to the NTC Thermistor
+const float referenceVoltage = REF_VOLT;  // Reference voltage (3.3V)
+const int seriesResistor = SER_RES;  // Series resistor value (10kΩ)
+const float beta = BETA;  // Beta value for the thermistor (depends on the thermistor used)
+const float tempNominal = TMP_NOM;  // Nominal temperature at 25°C
+const int resistanceNominal = RES_NOM;  // Nominal resistance at 25°C (10kΩ)
+
 Adafruit_NeoPixel pixels(NUM_PIXELS, PIN_NEOPIXEL, NEO_GRB + NEO_KHZ800);
 
 
@@ -123,6 +138,9 @@ void setup() {
   uint8_t colour = 10;
   xQueueOverwrite(LBlue, &colour);
 
+  //Setup thermister input
+  pinMode(TMP, INPUT);
+
   Serial.println("setup() finished");
 }
 
@@ -150,9 +168,27 @@ void loop() {
   data[4] = data[4] + 1;
   CAN_TX(5, 0x540, data);
 
+  //Measure coolant temperature
+  int adcValue = analogRead(thermistorPin);  // Read the ADC value (0-4095)
+  //float voltage = adcValue * (referenceVoltage / 4095.0);  // Convert ADC value to voltage
+  uint32_t milliVolt = 0;
+  for (uint8_t i =0; i < 100; i++) {
+    milliVolt = analogReadMilliVolts(TMP) + milliVolt;
+    delay(2);
+  }
+  float voltage = (milliVolt / 100) / 1000.0;
+  float resistance = (seriesResistor * (referenceVoltage / voltage - 1));  // Calculate the resistance of the thermistor
+
+  // Calculate temperature using the Steinhart-Hart equation or an approximation
+  float temperature = 1.0 / (log(resistance / resistanceNominal) / beta + 1.0 / (tempNominal + 273.15)) - 273.15;
+  
   //Send Coolant Temperature
-  data[0] =  (55);
-  CAN_TX(1, 0x0010, data);
+  uint16_t temp = (temperature + 50) * 100;
+  //uint16_t temp = voltage * 1000.0;
+  //uint16_t temp = resistance;
+  data[0] =  (temp >> 8) & 0xFF; //High byte
+  data[1] =  temp & 0xFF; //Low byte
+  CAN_TX(2, 0x0010, data);
 
   
   delay(1000);

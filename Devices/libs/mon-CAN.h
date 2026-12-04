@@ -48,7 +48,7 @@ void canRecieve(void * parameter){
   PacTime = xQueueCreate(5, sizeof(ulong));
   PacID = xQueueCreate(5, sizeof(uint16_t));
   PacLength = xQueueCreate(5, sizeof(uint8_t));
-  CoolTemp = xQueueCreate(5, sizeof(uint8_t));
+  CoolTemp = xQueueCreate(5, sizeof(uint16_t));
   //Add test to confirm all created correctly
 
   Serial.println("CAN Queues initialized");
@@ -67,9 +67,12 @@ void canRecieve(void * parameter){
         // Update GUI labels
         //TODO - add error handling when queue is full
         //lv_label_set_text_fmt(ui_VPacketTime, "%li ms", millis());
+        uint16_t CoolantCombine;
         switch (response.identifier){
           case 0x10:
-            xQueueSend(CoolTemp, &response.data[0], 0);
+            CoolantCombine = ((uint16_t)response.data[0] << 8) | response.data[1];
+            xQueueSend(CoolTemp, &CoolantCombine, 0);
+            //Serial.printf("Coolant Data: 0x%X, 0x%X, 0x%X\n", response.data[0],response.data[1], CoolantCombine);
             break;
           case 0x540:
             xQueueSend(PacTime, &pacmillis, 0);

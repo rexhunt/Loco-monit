@@ -92,7 +92,8 @@ void loop() {
   uint32_t pactime;
   uint16_t pacid;
   uint8_t paclength;
-  uint8_t coolTemp;
+  uint16_t coolTemp;
+  float coolTempf;
   // PacTime
   if (xQueueReceive(PacTime, &pactime, 10)){
     //There's something in the queue to work with
@@ -111,8 +112,10 @@ void loop() {
   // coolTemp
   if (xQueueReceive(CoolTemp, &coolTemp, 10)){
     //There's something in the queue to work with
-    lv_label_set_text_fmt(ui_VCoolTemp, "%u C", coolTemp - 50);
-    lv_bar_set_value(ui_BCoolTemp, coolTemp - 50, LV_ANIM_ON);
+    coolTempf = (coolTemp / 100.0) - 50.0;
+    Serial.printf("Coolant Temperature: %u %.2f C\n", coolTemp, coolTempf);
+    lv_label_set_text_fmt(ui_VCoolTemp, "%.2f C", coolTempf);
+    lv_bar_set_value(ui_BCoolTemp, coolTempf, LV_ANIM_ON);
   }
 
   lv_timer_handler(); /* let the GUI do its work */

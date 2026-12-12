@@ -9,6 +9,7 @@
 #define TX_GPIO 5   //GPIO pin connected to CAN Transciever TX Pin
 #define RX_GPIO 4   //GPIO pin connected to CAN Transciever RX Pin
 
+//Data for GM Type sensor
 #define TMP 1   //Pin Thermister attached to
 #define REF_VOLT 3.3  //Reference voltage
 #define SER_RES 10000 //Resistance of seris resistor to gnd
@@ -42,6 +43,8 @@ QueueHandle_t LBlue = NULL;
 
 //Function declerations:
 void CAN_TX(uint8_t length, uint16_t ident, uint8_t data[]);
+uint16_t OffsetTemp(float temperature);
+float readGM();
 
 void LED_Code(void * parameter) {
   //Declare variables
@@ -81,7 +84,6 @@ void setLED(bool value) {
   xQueueOverwrite(LRed, &intensity);
 }
 
-// put function declarations here:
 
 void setup() {
   // put your setup code here, to run once:
@@ -168,7 +170,25 @@ void loop() {
   data[4] = data[4] + 1;
   CAN_TX(5, 0x540, data);
 
-  //Measure coolant temperature
+  //Measure GM temperature
+  float temperature = readGM();
+
+  //Send Coolant Temperature
+  uint16_t temp = OffsetTemp(temperature);
+  //uint16_t temp = voltage * 1000.0;
+  //uint16_t temp = resistance;
+  data[0] =  (temp >> 8) & 0xFF; //High byte
+  data[1] =  temp & 0xFF; //Low byte
+  CAN_TX(2, 0x0010, data);
+
+  //Measure DS18B20 Temperature
+
+  
+  delay(1000);
+}
+
+// put function definitions here:
+float readGM(){
   int adcValue = analogRead(thermistorPin);  // Read the ADC value (0-4095)
   //float voltage = adcValue * (referenceVoltage / 4095.0);  // Convert ADC value to voltage
   uint32_t milliVolt = 0;
@@ -180,21 +200,14 @@ void loop() {
   float resistance = (seriesResistor * (referenceVoltage / voltage - 1));  // Calculate the resistance of the thermistor
 
   // Calculate temperature using the Steinhart-Hart equation or an approximation
-  float temperature = 1.0 / (log(resistance / resistanceNominal) / beta + 1.0 / (tempNominal + 273.15)) - 273.15;
-  
-  //Send Coolant Temperature
-  uint16_t temp = (temperature + 50) * 100;
-  //uint16_t temp = voltage * 1000.0;
-  //uint16_t temp = resistance;
-  data[0] =  (temp >> 8) & 0xFF; //High byte
-  data[1] =  temp & 0xFF; //Low byte
-  CAN_TX(2, 0x0010, data);
-
-  
-  delay(1000);
+  //float temperature = 1.0 / (log(resistance / resistanceNominal) / beta + 1.0 / (tempNominal + 273.15)) - 273.15;
+  return 1.0 / (log(resistance / resistanceNominal) / beta + 1.0 / (tempNominal + 273.15)) - 273.15;
 }
 
-// put function definitions here:
+uint16_t OffsetTemp(float temperature){
+  return (temperature + 50) * 100;
+}
+
 void CAN_TX(uint8_t length, uint16_t ident, uint8_t data[]){
   twai_message_t message;
   message.identifier = ident; // Standard 11-bit CAN ID

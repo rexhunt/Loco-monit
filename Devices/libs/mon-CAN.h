@@ -92,7 +92,7 @@ void canRecieve(void * parameter){
             xQueueSend(PacID, &ident, 0);
             //lv_label_set_text_fmt(ui_VPacketLength, "%u", length);
             xQueueSend(PacLength, &length, 0);
-            Serial.printf("Unhandled packet, data: ");
+            Serial.printf("Unhandled packet, 0x%X, data: ", ident);
             for (int i = 0; i < length; i++) {
               states[ident][i] = response.data[i];
               Serial.printf("0x%X, ", states[ident][i]);

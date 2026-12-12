@@ -113,7 +113,7 @@ void loop() {
   if (xQueueReceive(CoolTemp, &coolTemp, 10)){
     //There's something in the queue to work with
     coolTempf = (coolTemp / 100.0) - 50.0;
-    Serial.printf("Coolant Temperature: %u %.2f C\n", coolTemp, coolTempf);
+    //Serial.printf("Coolant Temperature: %u %.2f C\n", coolTemp, coolTempf);
     lv_label_set_text_fmt(ui_VCoolTemp, "%.2f C", coolTempf);
     lv_bar_set_value(ui_BCoolTemp, coolTempf, LV_ANIM_ON);
   }

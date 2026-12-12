@@ -26,6 +26,9 @@ lv_obj_t * ui_VPacketID = NULL;
 lv_obj_t * ui_LCoolantTemp = NULL;
 lv_obj_t * ui_VCoolTemp = NULL;
 lv_obj_t * ui_BCoolTemp = NULL;
+lv_obj_t * ui_LOilTemp = NULL;
+lv_obj_t * ui_VOilTemp = NULL;
+lv_obj_t * ui_BOilTemp = NULL;
 // event funtions
 void ui_event_SBacklight(lv_event_t * e)
 {
@@ -47,7 +50,7 @@ void ui_Screen1_screen_init(void)
 
     ui_SBacklight = lv_slider_create(ui_Screen1);
     lv_slider_set_range(ui_SBacklight, 0, 245);
-    lv_slider_set_value(ui_SBacklight, 0, LV_ANIM_OFF);
+    lv_slider_set_value(ui_SBacklight, 160, LV_ANIM_OFF);
     if(lv_slider_get_mode(ui_SBacklight) == LV_SLIDER_MODE_RANGE) lv_slider_set_left_value(ui_SBacklight, 0, LV_ANIM_OFF);
     lv_obj_set_width(ui_SBacklight, 150);
     lv_obj_set_height(ui_SBacklight, 24);
@@ -256,6 +259,40 @@ void ui_Screen1_screen_init(void)
     //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
     if(lv_obj_get_style_pad_top(ui_BCoolTemp, LV_PART_MAIN) > 0) lv_obj_set_style_pad_right(ui_BCoolTemp,
                                                                                                 lv_obj_get_style_pad_right(ui_BCoolTemp, LV_PART_MAIN) + 1, LV_PART_MAIN);
+    ui_LOilTemp = lv_label_create(ui_Screen1);
+    lv_obj_set_width(ui_LOilTemp, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_LOilTemp, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_LOilTemp, -164);
+    lv_obj_set_y(ui_LOilTemp, 106);
+    lv_obj_set_align(ui_LOilTemp, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_LOilTemp, "Oil Temp");
+    lv_obj_set_style_text_color(ui_LOilTemp, lv_color_hex(0x808080), (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_LOilTemp, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_LOilTemp, LV_TEXT_ALIGN_LEFT, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_VOilTemp = lv_label_create(ui_Screen1);
+    lv_obj_set_width(ui_VOilTemp, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_VOilTemp, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_VOilTemp, -163);
+    lv_obj_set_y(ui_VOilTemp, 132);
+    lv_obj_set_align(ui_VOilTemp, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_VOilTemp, "255C");
+    lv_obj_set_style_text_color(ui_VOilTemp, lv_color_hex(0x808080), (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_VOilTemp, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_BOilTemp = lv_bar_create(ui_Screen1);
+    lv_bar_set_range(ui_BOilTemp, -50, 255);
+    lv_bar_set_value(ui_BOilTemp, 255, LV_ANIM_OFF);
+    lv_bar_set_start_value(ui_BOilTemp, 0, LV_ANIM_OFF);
+    lv_obj_set_width(ui_BOilTemp, 150);
+    lv_obj_set_height(ui_BOilTemp, 10);
+    lv_obj_set_x(ui_BOilTemp, -145);
+    lv_obj_set_y(ui_BOilTemp, 163);
+    lv_obj_set_align(ui_BOilTemp, LV_ALIGN_CENTER);
+
+    //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
+    if(lv_obj_get_style_pad_top(ui_BOilTemp, LV_PART_MAIN) > 0) lv_obj_set_style_pad_right(ui_BOilTemp,
+                                                                                               lv_obj_get_style_pad_right(ui_BOilTemp, LV_PART_MAIN) + 1, LV_PART_MAIN);
     lv_obj_add_event_cb(ui_SBacklight, ui_event_SBacklight, LV_EVENT_ALL, NULL);
     uic_VPacketID = ui_VPacketID;
 
@@ -287,5 +324,8 @@ void ui_Screen1_screen_destroy(void)
     ui_LCoolantTemp = NULL;
     ui_VCoolTemp = NULL;
     ui_BCoolTemp = NULL;
+    ui_LOilTemp = NULL;
+    ui_VOilTemp = NULL;
+    ui_BOilTemp = NULL;
 
 }

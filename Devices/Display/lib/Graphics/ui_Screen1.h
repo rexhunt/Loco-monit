@@ -34,6 +34,9 @@ extern lv_obj_t * ui_VPacketID;
 extern lv_obj_t * ui_LCoolantTemp;
 extern lv_obj_t * ui_VCoolTemp;
 extern lv_obj_t * ui_BCoolTemp;
+extern lv_obj_t * ui_LOilTemp;
+extern lv_obj_t * ui_VOilTemp;
+extern lv_obj_t * ui_BOilTemp;
 // CUSTOM VARIABLES
 extern lv_obj_t * uic_VPacketID;
 

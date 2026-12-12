@@ -12,6 +12,7 @@ QueueHandle_t PacTime = NULL;
 QueueHandle_t PacID = NULL;
 QueueHandle_t PacLength = NULL;
 QueueHandle_t CoolTemp = NULL;
+QueueHandle_t OilTemp = NULL;
 
 //Create array for recieved data
 uint8_t states[4095][8];
@@ -49,6 +50,7 @@ void canRecieve(void * parameter){
   PacID = xQueueCreate(5, sizeof(uint16_t));
   PacLength = xQueueCreate(5, sizeof(uint8_t));
   CoolTemp = xQueueCreate(5, sizeof(uint16_t));
+  OilTemp = xQueueCreate(5, sizeof(uint16_t));
   //Add test to confirm all created correctly
 
   Serial.println("CAN Queues initialized");
@@ -67,12 +69,17 @@ void canRecieve(void * parameter){
         // Update GUI labels
         //TODO - add error handling when queue is full
         //lv_label_set_text_fmt(ui_VPacketTime, "%li ms", millis());
-        uint16_t CoolantCombine;
+        uint16_t CoolantCombine, OilCombine;
         switch (response.identifier){
           case 0x10:
             CoolantCombine = ((uint16_t)response.data[0] << 8) | response.data[1];
             xQueueSend(CoolTemp, &CoolantCombine, 0);
             //Serial.printf("Coolant Data: 0x%X, 0x%X, 0x%X\n", response.data[0],response.data[1], CoolantCombine);
+            break;
+          case 0x11:
+            OilCombine = ((uint16_t)response.data[0] << 8) | response.data[1];
+            xQueueSend(OilTemp, &OilCombine, 0);
+            //Serial.printf("Oil Data: 0x%X, 0x%X, 0x%X\n", response.data[0],response.data[1], CoolantCombine);
             break;
           case 0x540:
             xQueueSend(PacTime, &pacmillis, 0);

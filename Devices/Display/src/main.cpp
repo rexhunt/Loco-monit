@@ -88,6 +88,44 @@ void loop() {
   //Look for OTA
   ArduinoOTA.handle();
 
+  //Update labels in GUI
+  uint32_t pactime;
+  uint16_t pacid;
+  uint8_t paclength;
+  uint16_t coolTemp, oilTemp;
+  float coolTempf, oilTempf;
+  // PacTime
+  if (xQueueReceive(PacTime, &pactime, 10)){
+    //There's something in the queue to work with
+    lv_label_set_text_fmt(ui_VPacketTime, "%li ms", pactime);
+  }
+  // PacTime
+  if (xQueueReceive(PacID, &pacid, 10)){
+    //There's something in the queue to work with
+    lv_label_set_text_fmt(ui_VPacketID, "0x%X", pacid);
+  }
+  // PacTime
+  if (xQueueReceive(PacLength, &paclength, 10)){
+    //There's something in the queue to work with
+    lv_label_set_text_fmt(ui_VPacketLength, "%u", paclength);
+  }
+  // coolTemp
+  if (xQueueReceive(CoolTemp, &coolTemp, 10)){
+    //There's something in the queue to work with
+    coolTempf = (coolTemp / 100.0) - 50.0;
+    //Serial.printf("Coolant Temperature: %u %.2f C\n", coolTemp, coolTempf);
+    lv_label_set_text_fmt(ui_VCoolTemp, "%.2f C", coolTempf);
+    lv_bar_set_value(ui_BCoolTemp, coolTempf, LV_ANIM_ON);
+  }
+  // oilTemp
+  if (xQueueReceive(OilTemp, &oilTemp, 10)){
+    //There's something in the queue to work with
+    oilTempf = (oilTemp / 100.0) - 50.0;
+    //Serial.printf("Coolant Temperature: %u %.2f C\n", coolTemp, coolTempf);
+    lv_label_set_text_fmt(ui_VOilTemp, "%.2f C", oilTempf);
+    lv_bar_set_value(ui_BOilTemp, oilTempf, LV_ANIM_ON);
+  }
+
   lv_timer_handler(); /* let the GUI do its work */
 
   delay(1);

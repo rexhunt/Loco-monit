@@ -9,6 +9,33 @@
 #define TX_GPIO 5   //GPIO pin connected to CAN Transciever TX Pin
 #define RX_GPIO 4   //GPIO pin connected to CAN Transciever RX Pin
 
+//Data for GM Type sensor
+#define TMP 1   //Pin Thermister attached to
+#define REF_VOLT 3.3  //Reference voltage
+#define SER_RES 10000 //Resistance of seris resistor to gnd
+#define BETA 4015   //Beta value for thermister
+#define TMP_NOM 25.0  //Nominal temperature
+#define RES_NOM 2238 //Resistance at Nominal temperature
+
+//Data and includes for DS18B20 sensor
+#define DS_PIN 0  //Pin sensor onewire on
+#include <OneWire.h>
+#include <DallasTemperature.h>
+
+//Set constants for GM type sensors
+const int thermistorPin = TMP;  // ADC Pin connected to the NTC Thermistor
+const float referenceVoltage = REF_VOLT;  // Reference voltage (3.3V)
+const int seriesResistor = SER_RES;  // Series resistor value (10kΩ)
+const float beta = BETA;  // Beta value for the thermistor (depends on the thermistor used)
+const float tempNominal = TMP_NOM;  // Nominal temperature at 25°C
+const int resistanceNominal = RES_NOM;  // Nominal resistance at 25°C (10kΩ)
+
+//Set up DS18B20 sensor
+//Create onewire instance for any devices
+OneWire oneWire(DS_PIN);
+//Pass OneWire reference to Dallas Temp sensor
+DallasTemperature sensors(&oneWire);
+
 Adafruit_NeoPixel pixels(NUM_PIXELS, PIN_NEOPIXEL, NEO_GRB + NEO_KHZ800);
 
 
@@ -27,6 +54,9 @@ QueueHandle_t LBlue = NULL;
 
 //Function declerations:
 void CAN_TX(uint8_t length, uint16_t ident, uint8_t data[]);
+uint16_t OffsetTemp(float temperature);
+float readGM();
+float readDS();
 
 void LED_Code(void * parameter) {
   //Declare variables
@@ -66,7 +96,6 @@ void setLED(bool value) {
   xQueueOverwrite(LRed, &intensity);
 }
 
-// put function declarations here:
 
 void setup() {
   // put your setup code here, to run once:
@@ -123,6 +152,13 @@ void setup() {
   uint8_t colour = 10;
   xQueueOverwrite(LBlue, &colour);
 
+  //Setup GM thermister input
+  pinMode(TMP, INPUT);
+
+  //Start onewire sensors for DS18B20 input
+  sensors.begin();
+  Serial.println("sensors set up");
+
   Serial.println("setup() finished");
 }
 
@@ -150,11 +186,54 @@ void loop() {
   data[4] = data[4] + 1;
   CAN_TX(5, 0x540, data);
 
+  //Measure GM temperature
+  float temperature = readGM();
+
+  //Send Oil Temperature
+  uint16_t temp = OffsetTemp(temperature);
+  data[0] =  (temp >> 8) & 0xFF; //High byte
+  data[1] =  temp & 0xFF; //Low byte
+  CAN_TX(2, 0x0010, data);
+
+  //Measure DS18B20 Temperature
+  temperature = readDS();
+  //Send Coolant Temperature
+  temp = OffsetTemp(temperature);
+  data[0] =  (temp >> 8) & 0xFF; //High byte
+  data[1] =  temp & 0xFF; //Low byte
+  CAN_TX(2, 0x0011, data);
+
   
   delay(1000);
 }
 
 // put function definitions here:
+float readGM(){
+  int adcValue = analogRead(thermistorPin);  // Read the ADC value (0-4095)
+  //float voltage = adcValue * (referenceVoltage / 4095.0);  // Convert ADC value to voltage
+  uint32_t milliVolt = 0;
+  for (uint8_t i =0; i < 100; i++) {
+    milliVolt = analogReadMilliVolts(TMP) + milliVolt;
+    delay(2);
+  }
+  float voltage = (milliVolt / 100) / 1000.0;
+  float resistance = (seriesResistor * (referenceVoltage / voltage - 1));  // Calculate the resistance of the thermistor
+
+  // Calculate temperature using the Steinhart-Hart equation or an approximation
+  //float temperature = 1.0 / (log(resistance / resistanceNominal) / beta + 1.0 / (tempNominal + 273.15)) - 273.15;
+  return 1.0 / (log(resistance / resistanceNominal) / beta + 1.0 / (tempNominal + 273.15)) - 273.15;
+}
+
+float readDS(){
+  sensors.requestTemperatures();
+  return sensors.getTempCByIndex(0);
+  //return 25.8;
+}
+
+uint16_t OffsetTemp(float temperature){
+  return (temperature + 50) * 100;
+}
+
 void CAN_TX(uint8_t length, uint16_t ident, uint8_t data[]){
   twai_message_t message;
   message.identifier = ident; // Standard 11-bit CAN ID

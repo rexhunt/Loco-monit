@@ -16,4 +16,6 @@
 #define LV_USE_PERF_MONITOR 0
 #define LV_USE_MEM_MONITOR 0
 
+#define LV_USE_FLOAT 1
+
 #endif

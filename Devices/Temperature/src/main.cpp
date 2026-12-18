@@ -196,8 +196,8 @@ void loop() {
   CAN_TX(2, 0x0010, data);
 
   //Transmit Unique address
-  uint32_t addrTime = 0;
-  if (millis() - addrTime >= 2*60*1000){    //Only transmit address after 2min
+  static uint32_t addrTime;
+  if (millis() - addrTime >= 2*60*1000){    //Only transmit address after 2min - Longer/Shorter who knows?
     addrTime = millis();
     Serial.printf("\nCHIP MAC: %X\n", ESP.getEfuseMac());
     uint64_t addr = ESP.getEfuseMac();

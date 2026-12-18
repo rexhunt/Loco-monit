@@ -195,6 +195,19 @@ void loop() {
   data[1] =  temp & 0xFF; //Low byte
   CAN_TX(2, 0x0010, data);
 
+  //Transmit Unique address
+  static uint32_t addrTime;
+  if (millis() - addrTime >= 2*60*1000){    //Only transmit address after 2min - Longer/Shorter who knows?
+    addrTime = millis();
+    Serial.printf("\nCHIP MAC: %X\n", ESP.getEfuseMac());
+    uint64_t addr = ESP.getEfuseMac();
+    data[0] =  (addr >> 24) & 0xFF; //Byte 1
+    data[1] =  (addr >> 16) & 0xFF; //Byte 2
+    data[2] =  (addr >> 8) & 0xFF; //Byte 3
+    data[3] =  addr & 0xFF; //Byte 4
+    CAN_TX(4, 0x07F0, data);
+  }
+
   //Measure DS18B20 Temperature
   temperature = readDS();
   //Send Coolant Temperature
@@ -246,7 +259,7 @@ void CAN_TX(uint8_t length, uint16_t ident, uint8_t data[]){
   uint8_t colour = 10;
   xQueueOverwrite(LGreen, &colour);
   if (twai_transmit(&message, pdMS_TO_TICKS(1000)) == ESP_OK) {
-    Serial.println("Message queued for transmission");
+    //Serial.println("Message queued for transmission");
   } else {
     xQueueOverwrite(LRed, &colour);
     Serial.println("Failed to queue message");

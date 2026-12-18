@@ -41,6 +41,10 @@ void setup() {
   //Connect to WiFi and start OTA if available
   WiFiSetup();
 
+  //Get unique MAC address
+  Serial.printf("\nCHIP MAC: %X\n", ESP.getEfuseMac());
+  lv_label_set_text_fmt(ui_VMAddress, "%X", ESP.getEfuseMac());
+
   Serial.println("Starting WDT on Main task");
   esp_task_wdt_add(NULL); // Add Watchdog to the current thread 
 

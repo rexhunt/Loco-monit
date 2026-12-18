@@ -263,29 +263,32 @@ void ui_Screen1_screen_init(void)
                                                                                                lv_obj_get_style_pad_right(ui_BOilTemp, LV_PART_MAIN) + 1, LV_PART_MAIN);
     ui_MAddress = lv_obj_create(ui_Screen1);
     lv_obj_remove_style_all(ui_MAddress);
-    lv_obj_set_width(ui_MAddress, 100);
+    lv_obj_set_width(ui_MAddress, 129);
     lv_obj_set_height(ui_MAddress, 50);
-    lv_obj_set_x(ui_MAddress, 282);
+    lv_obj_set_x(ui_MAddress, 322);
     lv_obj_set_y(ui_MAddress, -211);
     lv_obj_set_align(ui_MAddress, LV_ALIGN_CENTER);
     lv_obj_remove_flag(ui_MAddress, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_border_color(ui_MAddress, lv_color_hex(0x000000),
+                                  (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_MAddress, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_MAddress, 1, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_VMAddress = lv_label_create(ui_MAddress);
     lv_obj_set_width(ui_VMAddress, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_VMAddress, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_VMAddress, -16);
-    lv_obj_set_y(ui_VMAddress, 16);
-    lv_obj_set_align(ui_VMAddress, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_VMAddress, "00:00");
+    lv_obj_set_x(ui_VMAddress, 3);
+    lv_obj_set_y(ui_VMAddress, 25);
+    lv_label_set_text(ui_VMAddress, "00:00:00:00:00:00");
     lv_obj_set_style_text_color(ui_VMAddress, lv_color_hex(0x808080), (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_VMAddress, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_VMAddress, LV_TEXT_ALIGN_RIGHT, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_LMAddress = lv_label_create(ui_MAddress);
     lv_obj_set_width(ui_LMAddress, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_LMAddress, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_LMAddress, 5);
-    lv_obj_set_y(ui_LMAddress, -2);
-    lv_obj_set_align(ui_LMAddress, LV_ALIGN_CENTER);
+    lv_obj_set_x(ui_LMAddress, 24);
+    lv_obj_set_y(ui_LMAddress, 6);
     lv_label_set_text(ui_LMAddress, "My Address:");
     lv_obj_set_style_text_color(ui_LMAddress, lv_color_hex(0x808080), (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_LMAddress, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);

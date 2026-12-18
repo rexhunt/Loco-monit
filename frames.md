@@ -56,7 +56,12 @@ Vigo Penalty
 
 # ID List
 Testing ID's:
+  ID        Structure      Description
 - 0x1 - 0xF     internal commands
-- 0x10          Coolant Temp
-- 0x11          Oil Temp
-- 0x12          Oil Pressure
+- 0x10      11 11 22 22    Coolant Temp             1 = Temp Bank 1 2 = Temp Bank 2
+- 0x11      11 11 00 00    Oil Temp                 1 = Oil Temperature
+- 0x12      11 00 00 00    Oil Pressure
+
+- 0x7F0 - 0x7FF Setup and update Commands
+- 0x7F0     11 11 11 11    This device's address    1 = Address of new device on bus
+- 0x7F1     11 11 11 11    Update Device            1 = Address of device to be updated

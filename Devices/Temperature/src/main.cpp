@@ -196,13 +196,17 @@ void loop() {
   CAN_TX(2, 0x0010, data);
 
   //Transmit Unique address
-  Serial.printf("\nCHIP MAC: %X\n", ESP.getEfuseMac());
-  uint64_t addr = ESP.getEfuseMac();
-  data[0] =  (addr >> 24) & 0xFF; //Byte 1
-  data[1] =  (addr >> 16) & 0xFF; //Byte 2
-  data[2] =  (addr >> 8) & 0xFF; //Byte 3
-  data[3] =  addr & 0xFF; //Byte 4
-  CAN_TX(4, 0x07F0, data);
+  uint32_t addrTime = 0;
+  if (millis() - addrTime >= 2*60*1000){    //Only transmit address after 2min
+    addrTime = millis();
+    Serial.printf("\nCHIP MAC: %X\n", ESP.getEfuseMac());
+    uint64_t addr = ESP.getEfuseMac();
+    data[0] =  (addr >> 24) & 0xFF; //Byte 1
+    data[1] =  (addr >> 16) & 0xFF; //Byte 2
+    data[2] =  (addr >> 8) & 0xFF; //Byte 3
+    data[3] =  addr & 0xFF; //Byte 4
+    CAN_TX(4, 0x07F0, data);
+  }
 
   //Measure DS18B20 Temperature
   temperature = readDS();

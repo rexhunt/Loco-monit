@@ -79,10 +79,10 @@ void loop() {
   }
   
 
-  if (millis() - printTime >= 10){
-    lv_label_set_text_fmt(ui_VMilisTime, "%li ms", loopTime);
-    printTime = loopTime;
-  }
+  // if (millis() - printTime >= 10){
+  //   lv_label_set_text_fmt(ui_VMilisTime, "%li ms", loopTime);
+  //   printTime = loopTime;
+  // }
   loopTime = millis();
 
   //Look for OTA

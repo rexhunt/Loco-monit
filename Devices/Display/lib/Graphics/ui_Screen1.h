@@ -17,13 +17,10 @@ extern lv_obj_t * ui_Screen1;
 extern void ui_event_SBacklight(lv_event_t * e);
 extern lv_obj_t * ui_SBacklight;
 extern lv_obj_t * ui_LBacklight;
-extern lv_obj_t * ui_Arc1;
 extern lv_obj_t * ui_VPacketLength;
 extern lv_obj_t * ui_VBacklight;
 extern lv_obj_t * ui_LLoopTime;
-extern lv_obj_t * ui_LMilisTime;
 extern lv_obj_t * ui_VLoopTime;
-extern lv_obj_t * ui_VMilisTime;
 extern lv_obj_t * ui_LPacketTime;
 extern lv_obj_t * ui_VPacketTime;
 extern lv_obj_t * ui_LPacketData;
@@ -37,6 +34,9 @@ extern lv_obj_t * ui_BCoolTemp;
 extern lv_obj_t * ui_LOilTemp;
 extern lv_obj_t * ui_VOilTemp;
 extern lv_obj_t * ui_BOilTemp;
+extern lv_obj_t * ui_MAddress;
+extern lv_obj_t * ui_VMAddress;
+extern lv_obj_t * ui_LMAddress;
 // CUSTOM VARIABLES
 extern lv_obj_t * uic_VPacketID;
 

@@ -9,13 +9,10 @@ lv_obj_t * uic_VPacketID;
 lv_obj_t * ui_Screen1 = NULL;
 lv_obj_t * ui_SBacklight = NULL;
 lv_obj_t * ui_LBacklight = NULL;
-lv_obj_t * ui_Arc1 = NULL;
 lv_obj_t * ui_VPacketLength = NULL;
 lv_obj_t * ui_VBacklight = NULL;
 lv_obj_t * ui_LLoopTime = NULL;
-lv_obj_t * ui_LMilisTime = NULL;
 lv_obj_t * ui_VLoopTime = NULL;
-lv_obj_t * ui_VMilisTime = NULL;
 lv_obj_t * ui_LPacketTime = NULL;
 lv_obj_t * ui_VPacketTime = NULL;
 lv_obj_t * ui_LPacketData = NULL;
@@ -29,6 +26,9 @@ lv_obj_t * ui_BCoolTemp = NULL;
 lv_obj_t * ui_LOilTemp = NULL;
 lv_obj_t * ui_VOilTemp = NULL;
 lv_obj_t * ui_BOilTemp = NULL;
+lv_obj_t * ui_MAddress = NULL;
+lv_obj_t * ui_VMAddress = NULL;
+lv_obj_t * ui_LMAddress = NULL;
 // event funtions
 void ui_event_SBacklight(lv_event_t * e)
 {
@@ -72,16 +72,6 @@ void ui_Screen1_screen_init(void)
                                 (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_LBacklight, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Arc1 = lv_arc_create(ui_Screen1);
-    lv_obj_set_width(ui_Arc1, 150);
-    lv_obj_set_height(ui_Arc1, 150);
-    lv_obj_set_x(ui_Arc1, 254);
-    lv_obj_set_y(ui_Arc1, -59);
-    lv_obj_set_align(ui_Arc1, LV_ALIGN_CENTER);
-    lv_arc_set_range(ui_Arc1, 0, 245);
-    lv_arc_set_value(ui_Arc1, 125);
-    lv_arc_set_mode(ui_Arc1, LV_ARC_MODE_REVERSE);
-
     ui_VPacketLength = lv_label_create(ui_Screen1);
     lv_obj_set_width(ui_VPacketLength, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_VPacketLength, LV_SIZE_CONTENT);    /// 1
@@ -114,17 +104,6 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_style_text_color(ui_LLoopTime, lv_color_hex(0x808080), (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_LLoopTime, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_LMilisTime = lv_label_create(ui_Screen1);
-    lv_obj_set_width(ui_LMilisTime, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_LMilisTime, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_LMilisTime, -247);
-    lv_obj_set_y(ui_LMilisTime, -141);
-    lv_obj_set_align(ui_LMilisTime, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_LMilisTime, "millis Time");
-    lv_obj_set_style_text_color(ui_LMilisTime, lv_color_hex(0x808080),
-                                (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_LMilisTime, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
-
     ui_VLoopTime = lv_label_create(ui_Screen1);
     lv_obj_set_width(ui_VLoopTime, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_VLoopTime, LV_SIZE_CONTENT);    /// 1
@@ -134,17 +113,6 @@ void ui_Screen1_screen_init(void)
     lv_label_set_text(ui_VLoopTime, "0 ms");
     lv_obj_set_style_text_color(ui_VLoopTime, lv_color_hex(0x808080), (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_VLoopTime, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_VMilisTime = lv_label_create(ui_Screen1);
-    lv_obj_set_width(ui_VMilisTime, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_VMilisTime, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_VMilisTime, -246);
-    lv_obj_set_y(ui_VMilisTime, -118);
-    lv_obj_set_align(ui_VMilisTime, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_VMilisTime, "0 ms");
-    lv_obj_set_style_text_color(ui_VMilisTime, lv_color_hex(0x808080),
-                                (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_VMilisTime, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_LPacketTime = lv_label_create(ui_Screen1);
     lv_obj_set_width(ui_LPacketTime, LV_SIZE_CONTENT);   /// 1
@@ -293,6 +261,35 @@ void ui_Screen1_screen_init(void)
     //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
     if(lv_obj_get_style_pad_top(ui_BOilTemp, LV_PART_MAIN) > 0) lv_obj_set_style_pad_right(ui_BOilTemp,
                                                                                                lv_obj_get_style_pad_right(ui_BOilTemp, LV_PART_MAIN) + 1, LV_PART_MAIN);
+    ui_MAddress = lv_obj_create(ui_Screen1);
+    lv_obj_remove_style_all(ui_MAddress);
+    lv_obj_set_width(ui_MAddress, 100);
+    lv_obj_set_height(ui_MAddress, 50);
+    lv_obj_set_x(ui_MAddress, 282);
+    lv_obj_set_y(ui_MAddress, -211);
+    lv_obj_set_align(ui_MAddress, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_MAddress, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_VMAddress = lv_label_create(ui_MAddress);
+    lv_obj_set_width(ui_VMAddress, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_VMAddress, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_VMAddress, -16);
+    lv_obj_set_y(ui_VMAddress, 16);
+    lv_obj_set_align(ui_VMAddress, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_VMAddress, "00:00");
+    lv_obj_set_style_text_color(ui_VMAddress, lv_color_hex(0x808080), (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_VMAddress, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_LMAddress = lv_label_create(ui_MAddress);
+    lv_obj_set_width(ui_LMAddress, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_LMAddress, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_LMAddress, 5);
+    lv_obj_set_y(ui_LMAddress, -2);
+    lv_obj_set_align(ui_LMAddress, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_LMAddress, "My Address:");
+    lv_obj_set_style_text_color(ui_LMAddress, lv_color_hex(0x808080), (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_LMAddress, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+
     lv_obj_add_event_cb(ui_SBacklight, ui_event_SBacklight, LV_EVENT_ALL, NULL);
     uic_VPacketID = ui_VPacketID;
 
@@ -306,13 +303,10 @@ void ui_Screen1_screen_destroy(void)
     ui_Screen1 = NULL;
     ui_SBacklight = NULL;
     ui_LBacklight = NULL;
-    ui_Arc1 = NULL;
     ui_VPacketLength = NULL;
     ui_VBacklight = NULL;
     ui_LLoopTime = NULL;
-    ui_LMilisTime = NULL;
     ui_VLoopTime = NULL;
-    ui_VMilisTime = NULL;
     ui_LPacketTime = NULL;
     ui_VPacketTime = NULL;
     ui_LPacketData = NULL;
@@ -327,5 +321,8 @@ void ui_Screen1_screen_destroy(void)
     ui_LOilTemp = NULL;
     ui_VOilTemp = NULL;
     ui_BOilTemp = NULL;
+    ui_MAddress = NULL;
+    ui_VMAddress = NULL;
+    ui_LMAddress = NULL;
 
 }

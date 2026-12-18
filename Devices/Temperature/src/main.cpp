@@ -259,7 +259,7 @@ void CAN_TX(uint8_t length, uint16_t ident, uint8_t data[]){
   uint8_t colour = 10;
   xQueueOverwrite(LGreen, &colour);
   if (twai_transmit(&message, pdMS_TO_TICKS(1000)) == ESP_OK) {
-    Serial.println("Message queued for transmission");
+    //Serial.println("Message queued for transmission");
   } else {
     xQueueOverwrite(LRed, &colour);
     Serial.println("Failed to queue message");

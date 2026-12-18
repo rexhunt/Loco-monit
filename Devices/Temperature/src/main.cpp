@@ -196,12 +196,12 @@ void loop() {
   CAN_TX(2, 0x0010, data);
 
   //Transmit Unique address
+  Serial.printf("\nCHIP MAC: %X\n", ESP.getEfuseMac());
   uint64_t addr = ESP.getEfuseMac();
-  //Send Coolant Temperature
-  data[0] =  (temp >> 8) & 0xFF; //Byte 1
-  data[1] =  (temp >> 16) & 0xFF; //Byte 2
-  data[2] =  (temp >> 24) & 0xFF; //Byte 3
-  data[3] =  temp & 0xFF; //Byte 4
+  data[0] =  (addr >> 24) & 0xFF; //Byte 1
+  data[1] =  (addr >> 16) & 0xFF; //Byte 2
+  data[2] =  (addr >> 8) & 0xFF; //Byte 3
+  data[3] =  addr & 0xFF; //Byte 4
   CAN_TX(4, 0x07F0, data);
 
   //Measure DS18B20 Temperature

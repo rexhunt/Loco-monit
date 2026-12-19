@@ -52,12 +52,47 @@ QueueHandle_t LRed = NULL;
 QueueHandle_t LGreen = NULL;
 QueueHandle_t LBlue = NULL;
 
+//Define lookup table for GM sensor
+//Degrees C, Resistance
+const float LUT[][2] = {
+  {47.5, 150},
+  {77.5, 130},
+  {100.9, 120},
+  {133.1, 110},
+  {178.0, 100},
+  {207.1, 95},
+  {241.8, 90},
+  {283, 85},
+  {334, 80},
+  {469, 70},
+  {671, 60},
+  {980, 50},
+  {1465, 40},
+  {2240, 30},
+  {2795, 25},
+  {3511, 20},
+  {5658, 10},
+  {9399, 0},
+  {16120, -10},
+  {28582, -20},
+  {52594, -30},
+  {100865, -40}
+  // {47.5, 150},
+  // {180.2, 100},
+  // {2830, 25},
+  // {28939, -20},
+  // {100865, -40}
+};
+
+const int LUT_SIZE = sizeof(LUT) / sizeof(LUT[0]);
+
 //Function declerations:
 void CAN_TX(uint8_t length, uint16_t ident, uint8_t data[]);
 uint16_t OffsetTemp(float temperature);
 float readGM();
 float readDS();
 void txAddress(void);
+float lookupLinear(float input);  //Use Lookup table for linear calibration on GM sensor
 
 void LED_Code(void * parameter) {
   //Declare variables
@@ -230,6 +265,28 @@ void txAddress(void){
   CAN_TX(4, 0x07F0, data);
 }
 
+float lookupLinear(float input){
+  // Clamp out-of-bounds inputs
+  if (input <= LUT[0][0]) return LUT[0][1];
+  if (input >= LUT[LUT_SIZE - 1][0]) return LUT[LUT_SIZE - 1][1];
+
+  
+
+  // Find the surrounding interval
+  for (int i = 0; i < LUT_SIZE - 1; i++) {
+    if (input >= LUT[i][0] && input <= LUT[i + 1][0]) {
+      float x0 = LUT[i][0];
+      float x1 = LUT[i + 1][0];
+      float y0 = LUT[i][1];
+      float y1 = LUT[i + 1][1];
+      
+      // Linear interpolation formula
+      return y0 + (input - x0) * (y1 - y0) / (x1 - x0);
+    }
+  }
+  return 0.0;
+}
+
 float readGM(){
   int adcValue = analogRead(thermistorPin);  // Read the ADC value (0-4095)
   //float voltage = adcValue * (referenceVoltage / 4095.0);  // Convert ADC value to voltage
@@ -240,10 +297,13 @@ float readGM(){
   }
   float voltage = (milliVolt / 100) / 1000.0;
   float resistance = (seriesResistor * (referenceVoltage / voltage - 1));  // Calculate the resistance of the thermistor
+  float calibrated = lookupLinear(resistance);
 
   // Calculate temperature using the Steinhart-Hart equation or an approximation
-  //float temperature = 1.0 / (log(resistance / resistanceNominal) / beta + 1.0 / (tempNominal + 273.15)) - 273.15;
-  return 1.0 / (log(resistance / resistanceNominal) / beta + 1.0 / (tempNominal + 273.15)) - 273.15;
+  float temperature = 1.0 / (log(resistance / resistanceNominal) / beta + 1.0 / (tempNominal + 273.15)) - 273.15;
+  //Serial.printf("Raw Res: %.2f Raw temp: %.2f Cal temp: %.2f\n", resistance, temperature, calibrated);
+  //return 1.0 / (log(resistance / resistanceNominal) / beta + 1.0 / (tempNominal + 273.15)) - 273.15;
+  return calibrated;
 }
 
 float readDS(){

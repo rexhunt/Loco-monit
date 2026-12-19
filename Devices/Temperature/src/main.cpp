@@ -13,9 +13,9 @@
 #define TMP 1   //Pin Thermister attached to
 #define REF_VOLT 3.3  //Reference voltage
 #define SER_RES 10000 //Resistance of seris resistor to gnd
-#define BETA 4015   //Beta value for thermister
+#define BETA 4090   //Beta value for thermister
 #define TMP_NOM 25.0  //Nominal temperature
-#define RES_NOM 2238 //Resistance at Nominal temperature
+#define RES_NOM 2796 //Resistance at Nominal temperature
 
 //Data and includes for DS18B20 sensor
 #define DS_PIN 0  //Pin sensor onewire on

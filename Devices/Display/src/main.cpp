@@ -154,7 +154,7 @@ void updateAddress(void){
       //Row in array not empty, append to table
       sprintf(buffer, "%X\n", attached[i][0]);
       dataAddress += buffer;
-      sprintf(buffer, "%2f\n", (millis() - attached[i][1])/100.0);
+      sprintf(buffer, "%.2f\n", (millis() - attached[i][1])/100.0);
       dataTime += buffer;
     }
   }

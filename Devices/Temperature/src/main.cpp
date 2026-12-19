@@ -185,10 +185,8 @@ void loop() {
     }
   }
 
-  //Send regular CAN packet with
-  uint8_t data[] (0xDE, 0xAD, 0xBE, 0xEF);
-  data[4] = data[4] + 1;
-  CAN_TX(5, 0x540, data);
+  //Create variable for storing tx data
+  uint8_t data[8];
 
   //Measure GM temperature
   float temperature = readGM();

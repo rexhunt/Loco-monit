@@ -37,6 +37,9 @@ extern lv_obj_t * ui_BOilTemp;
 extern lv_obj_t * ui_MAddress;
 extern lv_obj_t * ui_VMAddress;
 extern lv_obj_t * ui_LMAddress;
+extern lv_obj_t * ui_BAddress;
+extern lv_obj_t * ui_VBaddress;
+extern lv_obj_t * ui_VBaddressTime;
 // CUSTOM VARIABLES
 extern lv_obj_t * uic_VPacketID;
 

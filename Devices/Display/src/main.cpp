@@ -20,6 +20,7 @@ uint32_t loopTime, loopAverage, printTime;
 uint16_t loopCount = 0;
 
 // put function declarations here:
+void updateAddress(void);
 
 void setup() {
   // put your setup code here, to run once:
@@ -44,6 +45,9 @@ void setup() {
   //Get unique MAC address
   Serial.printf("\nCHIP MAC: %X\n", ESP.getEfuseMac());
   lv_label_set_text_fmt(ui_VMAddress, "%X", ESP.getEfuseMac());
+
+  //Prefill Buss addresses
+  updateAddress();
 
   Serial.println("Starting WDT on Main task");
   esp_task_wdt_add(NULL); // Add Watchdog to the current thread 
@@ -125,6 +129,7 @@ void loop() {
     lv_bar_set_value(ui_BOilTemp, oilTempf, LV_ANIM_ON);
   }
 
+  updateAddress(); //Update address list to current table
   lv_timer_handler(); /* let the GUI do its work */
 
   delay(1);
@@ -133,3 +138,28 @@ void loop() {
 }
 
 // put function definitions here:
+void updateAddress(void){
+  //Update text in address table
+  String dataAddress, dataTime;
+  char buffer[50];  //Bufer for formatting sprintf
+
+  //Add header to table
+  dataAddress = "Address:\n";
+  dataTime = "Last Heard:\n";
+
+  //Read from the global list of attached devices
+  //This needs to be made threadsafe
+  for (uint8_t i = 0; i < ADD_ARRAY; i++){
+    if (attached[i][0] != 0){
+      //Row in array not empty, append to table
+      sprintf(buffer, "%X\n", attached[i][0]);
+      dataAddress += buffer;
+      sprintf(buffer, "%2f\n", (millis() - attached[i][1])/100.0);
+      dataTime += buffer;
+    }
+  }
+
+  lv_label_set_text_fmt(ui_VBaddress, dataAddress.c_str());
+  lv_label_set_text_fmt(ui_VBaddressTime, dataTime.c_str());
+
+}

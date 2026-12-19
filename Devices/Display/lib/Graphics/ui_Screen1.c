@@ -29,6 +29,9 @@ lv_obj_t * ui_BOilTemp = NULL;
 lv_obj_t * ui_MAddress = NULL;
 lv_obj_t * ui_VMAddress = NULL;
 lv_obj_t * ui_LMAddress = NULL;
+lv_obj_t * ui_BAddress = NULL;
+lv_obj_t * ui_VBaddress = NULL;
+lv_obj_t * ui_VBaddressTime = NULL;
 // event funtions
 void ui_event_SBacklight(lv_event_t * e)
 {
@@ -50,7 +53,7 @@ void ui_Screen1_screen_init(void)
 
     ui_SBacklight = lv_slider_create(ui_Screen1);
     lv_slider_set_range(ui_SBacklight, 0, 245);
-    lv_slider_set_value(ui_SBacklight, 160, LV_ANIM_OFF);
+    lv_slider_set_value(ui_SBacklight, 0, LV_ANIM_OFF);
     if(lv_slider_get_mode(ui_SBacklight) == LV_SLIDER_MODE_RANGE) lv_slider_set_left_value(ui_SBacklight, 0, LV_ANIM_OFF);
     lv_obj_set_width(ui_SBacklight, 150);
     lv_obj_set_height(ui_SBacklight, 24);
@@ -293,6 +296,37 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_style_text_color(ui_LMAddress, lv_color_hex(0x808080), (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_LMAddress, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
+    ui_BAddress = lv_obj_create(ui_Screen1);
+    lv_obj_remove_style_all(ui_BAddress);
+    lv_obj_set_width(ui_BAddress, 160);
+    lv_obj_set_height(ui_BAddress, 419);
+    lv_obj_set_align(ui_BAddress, LV_ALIGN_BOTTOM_RIGHT);
+    lv_obj_remove_flag(ui_BAddress, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_border_color(ui_BAddress, lv_color_hex(0x000000),
+                                  (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_BAddress, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_BAddress, 2, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_VBaddress = lv_label_create(ui_BAddress);
+    lv_obj_set_width(ui_VBaddress, lv_pct(100));
+    lv_obj_set_height(ui_VBaddress, lv_pct(100));
+    lv_label_set_long_mode(ui_VBaddress, LV_LABEL_LONG_SCROLL);
+    lv_label_set_text(ui_VBaddress, "text");
+    lv_obj_set_style_text_color(ui_VBaddress, lv_color_hex(0x808080), (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_VBaddress, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_VBaddress, LV_TEXT_ALIGN_LEFT, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_VBaddressTime = lv_label_create(ui_BAddress);
+    lv_obj_set_width(ui_VBaddressTime, lv_pct(100));
+    lv_obj_set_height(ui_VBaddressTime, lv_pct(100));
+    lv_label_set_long_mode(ui_VBaddressTime, LV_LABEL_LONG_SCROLL);
+    lv_label_set_text(ui_VBaddressTime, "text");
+    lv_obj_set_style_text_color(ui_VBaddressTime, lv_color_hex(0x808080),
+                                (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_VBaddressTime, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_VBaddressTime, LV_TEXT_ALIGN_RIGHT,
+                                (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+
     lv_obj_add_event_cb(ui_SBacklight, ui_event_SBacklight, LV_EVENT_ALL, NULL);
     uic_VPacketID = ui_VPacketID;
 
@@ -327,5 +361,8 @@ void ui_Screen1_screen_destroy(void)
     ui_MAddress = NULL;
     ui_VMAddress = NULL;
     ui_LMAddress = NULL;
+    ui_BAddress = NULL;
+    ui_VBaddress = NULL;
+    ui_VBaddressTime = NULL;
 
 }

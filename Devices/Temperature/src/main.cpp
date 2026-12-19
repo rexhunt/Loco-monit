@@ -57,6 +57,7 @@ void CAN_TX(uint8_t length, uint16_t ident, uint8_t data[]);
 uint16_t OffsetTemp(float temperature);
 float readGM();
 float readDS();
+void txAddress(void);
 
 void LED_Code(void * parameter) {
   //Declare variables
@@ -139,6 +140,9 @@ void setup() {
     Serial.println("TWAI driver started");
   }
 
+  //Initial transmit on bootup
+  txAddress();
+
   Serial.println("Configuring WDT...");
   esp_task_wdt_config_t wdt_config = {
     .timeout_ms = 5000,     // Timeout set to 5000 ms (5 seconds)
@@ -200,12 +204,7 @@ void loop() {
   if (millis() - addrTime >= 2*60*1000){    //Only transmit address after 2min - Longer/Shorter who knows?
     addrTime = millis();
     Serial.printf("\nCHIP MAC: %X\n", ESP.getEfuseMac());
-    uint64_t addr = ESP.getEfuseMac();
-    data[0] =  (addr >> 24) & 0xFF; //Byte 1
-    data[1] =  (addr >> 16) & 0xFF; //Byte 2
-    data[2] =  (addr >> 8) & 0xFF; //Byte 3
-    data[3] =  addr & 0xFF; //Byte 4
-    CAN_TX(4, 0x07F0, data);
+    txAddress();
   }
 
   //Measure DS18B20 Temperature
@@ -221,6 +220,18 @@ void loop() {
 }
 
 // put function definitions here:
+
+//Transmit the unique address of this device onto the CAN bus
+void txAddress(void){
+  uint32_t addr = ESP.getEfuseMac();
+  uint8_t data[4];
+  data[0] =  (addr >> 24) & 0xFF; //Byte 1
+  data[1] =  (addr >> 16) & 0xFF; //Byte 2
+  data[2] =  (addr >> 8) & 0xFF; //Byte 3
+  data[3] =  addr & 0xFF; //Byte 4
+  CAN_TX(4, 0x07F0, data);
+}
+
 float readGM(){
   int adcValue = analogRead(thermistorPin);  // Read the ADC value (0-4095)
   //float voltage = adcValue * (referenceVoltage / 4095.0);  // Convert ADC value to voltage

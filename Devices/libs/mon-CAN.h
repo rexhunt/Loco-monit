@@ -4,6 +4,8 @@
 #include <driver/twai.h>       //CAN Stuff
 #include <esp_task_wdt.h>      //Watchdog
 
+#define ADD_ARRAY 100   //Number of rows in address array - max 254
+
 //Create handles for tasks
 TaskHandle_t CAN_h;
 
@@ -16,9 +18,11 @@ QueueHandle_t OilTemp = NULL;
 
 //Create array for recieved data
 uint8_t states[4095][8];
+uint32_t attached[ADD_ARRAY][2] = {0};  //Array to store devices attached on the CAN bus and time last heard. Max 100 devices
 
 // Declare your function here
 void canRecieve(void * parameter);
+bool nextAddr(uint32_t address, u32_t time);   //return the next empty row in the address array if the address isn't already there
 
 //Define Functions here - To be moved to separate file
 void canRecieve(void * parameter){
@@ -70,6 +74,7 @@ void canRecieve(void * parameter){
         //TODO - add error handling when queue is full
         //lv_label_set_text_fmt(ui_VPacketTime, "%li ms", millis());
         uint16_t CoolantCombine, OilCombine;
+        uint32_t addr;
         switch (response.identifier){
           case 0x10:
             CoolantCombine = ((uint16_t)response.data[0] << 8) | response.data[1];
@@ -93,6 +98,17 @@ void canRecieve(void * parameter){
             }
             //Serial.println();
             break;
+          case 0x7F0: //Address on Bus
+            //Will need to add semaphore to protect array
+            addr =  ((uint32_t)response.data[0] << 24) |
+                    ((uint32_t)response.data[1] << 16) |
+                    ((uint32_t)response.data[2] << 8) |
+                    ((uint32_t)response.data[3]);
+            if (nextAddr(addr, pacmillis)){
+              Serial.printf("Error adding device 0x%X to table\n", addr);
+            }
+            Serial.printf("Device hello heard: 0x%X\n", addr);
+            break;
           default:
             xQueueSend(PacTime, &pacmillis, 0);
             //lv_label_set_text_fmt(ui_VPacketID, "0x%X ms", ident);
@@ -109,6 +125,35 @@ void canRecieve(void * parameter){
         }
     }
   }
+}
+
+
+bool nextAddr(uint32_t address, uint32_t time){
+  //Need to make accessing array threadsafe
+  uint8_t row_free = 255;  //255 is max for this type, indicates no empty row found
+  for (int i = 0; i < ADD_ARRAY; i++){
+    if ((attached[i][0] == 0)){ //Empty row found
+      if(row_free == 255){
+        //Only get the first empty row
+        row_free = i;
+        //Serial.printf("Empty row in table found at %d\n", row_free);
+      }
+    }
+    else if (attached[i][0] == address){ //Check non-empty row is our address
+      attached[i][1] = time;  //Set new last heard time
+      return false;
+    }
+  }
+  //No existing entry found, adding new device
+  if (row_free != 255){
+    attached[row_free][0] = address;
+    attached[row_free][1] = time;
+    Serial.printf("New device added to array 0x%X -- Row: %d\n", address, row_free);
+    return false;
+  }
+
+  //If we get here then no empty rows have been found or something else has gone wrong
+  return true;
 }
 
 #endif

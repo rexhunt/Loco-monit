@@ -1,0 +1,5 @@
+{
+"description": "Basic module to connect to CAN bus",
+"keywords": "CAN",
+"fields": {}
+}

@@ -65,3 +65,4 @@ Testing ID's:
 - 0x7F0 - 0x7FF Setup and update Commands
 - 0x7F0     11 11 11 11    This device's address    1 = Address of new device on bus
 - 0x7F1     11 11 11 11    Update Device            1 = Address of device to be updated
+- 0x7F2	    11 11 00 00	   Firmware Version         1 = Version of firmware running

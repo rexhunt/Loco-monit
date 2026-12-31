@@ -67,3 +67,4 @@ vcpkg_installed/
 # test output & cache
 .cache/
 Devices/Temperature/Circuit/Temperature/_restore_backup*
+Devices/Temperature/Circuit/Temperature/.history/
